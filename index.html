@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тур Монеточки: Інтерактивний маршрут</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@300;700&display=swap');
+        
+        body {
+            font-family: 'Unbounded', sans-serif;
+            background-color: #0a0a0c;
+            color: #e2e2e7;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .slider-thumb::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            background: #ff007a;
+            cursor: pointer;
+            border-radius: 50%;
+            box-shadow: 0 0 15px #ff007a;
+        }
+
+        .progress-line {
+            height: 4px;
+            background: linear-gradient(90deg, #ff007a 0%, #7000ff 100%);
+            transition: width 0.5s ease;
+        }
+
+        .transport-anim {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0); }
+            50% { transform: translateY(-15px) rotate(2deg); }
+        }
+
+        .artist-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 3px solid #ff007a;
+            object-fit: cover;
+            box-shadow: 0 0 20px rgba(255, 0, 122, 0.4);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 min-h-screen flex flex-col items-center">
+
+    <div class="max-w-5xl w-full space-y-8">
+        <!-- Header -->
+        <header class="flex flex-col md:flex-row items-center justify-center gap-6 text-center md:text-left">
+            <img src="https://images.discovery-prod.axs.com/2025/04/monetochka-tickets_11-26-26_17_6808b0864fadd.png" alt="Монеточка" class="artist-avatar">
+            <div>
+                <h1 class="text-4xl md:text-6xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-pink-500 to-violet-500 mb-2">
+                    МОНЕТОЧКА ТУР
+                </h1>
+                <p class="text-gray-400 uppercase tracking-widest text-sm">Інтерактивна логістика туру</p>
+            </div>
+        </header>
+
+        <!-- Main Display -->
+        <div id="main-display" class="glass-panel rounded-3xl overflow-hidden relative min-h-[500px] flex flex-col">
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 h-full">
+                <!-- Visuals (Venue Photo) -->
+                <div class="relative h-[300px] lg:h-[500px] bg-black overflow-hidden group">
+                    <img id="scene-image" src="" alt="Майданчик" class="w-full h-full object-cover opacity-80 transition-opacity duration-1000">
+                    
+                    <!-- Floating Transport Icon -->
+                    <div id="transport-icon" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-8xl z-20 transport-anim opacity-0 pointer-events-none transition-opacity duration-500">
+                        ✈️
+                    </div>
+
+                    <!-- Overlay Label -->
+                    <div class="absolute bottom-6 left-6 z-30">
+                        <span class="px-3 py-1 bg-pink-600 text-[10px] font-bold rounded-full uppercase tracking-widest">Концертний майданчик</span>
+                    </div>
+                </div>
+
+                <!-- Info -->
+                <div class="p-8 flex flex-col justify-between space-y-6">
+                    <div>
+                        <div class="flex items-center space-x-2 text-pink-500 mb-2">
+                            <span class="text-sm font-bold tracking-widest uppercase">Етап</span>
+                            <span id="step-number" class="text-2xl font-bold">01</span>
+                        </div>
+                        <h2 id="city-title" class="text-4xl font-bold mb-4">Брюссель</h2>
+                        
+                        <div class="space-y-4">
+                            <div class="flex items-start space-x-3">
+                                <div class="bg-white/10 p-2 rounded-lg">🏨</div>
+                                <div>
+                                    <p class="text-xs text-gray-500 uppercase tracking-wider">Готель</p>
+                                    <p id="hotel-info" class="text-lg font-medium text-white">Warwick Brussels</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <div class="bg-white/10 p-2 rounded-lg">🎤</div>
+                                <div>
+                                    <p class="text-xs text-gray-500 uppercase tracking-wider">Майданчик</p>
+                                    <p id="venue-info" class="text-lg font-medium text-pink-400">La Madeleine</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <div class="bg-white/10 p-2 rounded-lg" id="transport-emoji">🚀</div>
+                                <div>
+                                    <p class="text-xs text-gray-500 uppercase tracking-wider">Логістика</p>
+                                    <p id="transport-desc" class="text-sm text-gray-400">Початок туру. Розташування в центрі.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/5 rounded-2xl p-4 border border-white/5">
+                        <p id="fun-fact" class="text-xs text-gray-400 italic">"Найкращий спосіб почати — це серце Європи."</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="glass-panel p-6 rounded-3xl space-y-6">
+            <div class="relative h-2">
+                <div class="absolute top-0 left-0 w-full h-1 bg-white/10 rounded-full"></div>
+                <div id="slider-progress" class="progress-line rounded-full absolute top-0 left-0 w-0"></div>
+                <input type="range" id="tour-slider" min="0" max="4" step="1" value="0" 
+                    class="slider-thumb appearance-none w-full bg-transparent relative z-10 -top-2.5">
+            </div>
+
+            <div class="flex justify-between text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-widest px-2">
+                <button onclick="setStep(0)" class="hover:text-pink-500 transition-colors">Бельгія</button>
+                <button onclick="setStep(1)" class="hover:text-pink-500 transition-colors">Німеччина</button>
+                <button onclick="setStep(2)" class="hover:text-pink-500 transition-colors">Італія</button>
+                <button onclick="setStep(3)" class="hover:text-pink-500 transition-colors">Хорватія</button>
+                <button onclick="setStep(4)" class="hover:text-pink-500 transition-colors">Сербія</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const tourData = [
+            {
+                city: "Брюссель",
+                hotel: "Warwick Brussels",
+                venue: "La Madeleine",
+                venueImg: "https://gtb-prod-assetsbucket-berwttkf.s3.eu-west-2.amazonaws.com/T-h8kiUp3SkMKphPfyK3N.png",
+                icon: "🏁",
+                desc: "Початок туру. Готель та зал знаходяться на одній вулиці.",
+                quote: "Починаємо з серця Європи.",
+                transport: "Старт"
+            },
+            {
+                city: "Кельн",
+                hotel: "Black Hotels Köln",
+                venue: "Live Music Hall",
+                venueImg: "https://assets.simpleviewinc.com/simpleview/image/upload/c_fill,f_jpg,h_432,q_65,w_640/v1/clients/denver/The_Ogden_303Mag_KCooper048_e751bf9a-72f1-449e-abef-0ec8b6366f6f.jpg",
+                icon: "🚆",
+                desc: "Швидкий переїзд потягом ICE через кордон.",
+                quote: "Ближче до драйву Німеччини.",
+                transport: "Поїзд"
+            },
+            {
+                city: "Рим",
+                hotel: "Gioia Guest house",
+                venue: "Orion Live Club",
+                venueImg: "https://www.ocanerarock.com/sally/wp-content/uploads/ngg_featured/01-Bad-Religion-Orion-Live-Ciampino-RM-12062018.jpg",
+                icon: "✈️",
+                desc: "Переліт до сонячної Італії. Зал у районі Чампіно.",
+                quote: "Всі дороги ведуть на концерт.",
+                transport: "Літак"
+            },
+            {
+                city: "Загреб",
+                hotel: "Le Premier Boutique Hotel",
+                venue: "Tvornica Kulture",
+                venueImg: "https://ribafish.com/noviweb/wp-content/uploads/2019/09/IMG_0436_LET3_Tvornica_by_Filip_Busic_22_09_18.jpg",
+                icon: "✈️",
+                desc: "Переліт на Балкани. Зал всього в 10 хвилинах від готелю.",
+                quote: "Адріатичний вайб та хорватські фанати.",
+                transport: "Літак"
+            },
+            {
+                city: "Белград",
+                hotel: "In Hotel Belgrade",
+                venue: "Sava Centar",
+                venueImg: "https://s3.amazonaws.com/allaboutjazz/media/medium/e/a/c/69fd30257a5f631287f524d2a8c9c.jpeg",
+                icon: "🚌",
+                desc: "Автобусний переїзд із Загреба. Фінальна точка туру.",
+                quote: "Грандіозний фінал у сербській столиці.",
+                transport: "Автобус"
+            }
+        ];
+
+        const slider = document.getElementById('tour-slider');
+        const sceneImage = document.getElementById('scene-image');
+        const transportIcon = document.getElementById('transport-icon');
+        
+        function updateUI(index) {
+            const step = tourData[index];
+            
+            // Text updates
+            document.getElementById('city-title').innerText = step.city;
+            document.getElementById('hotel-info').innerText = step.hotel;
+            document.getElementById('venue-info').innerText = step.venue;
+            document.getElementById('transport-desc').innerText = step.desc;
+            document.getElementById('step-number').innerText = String(index + 1).padStart(2, '0');
+            document.getElementById('fun-fact').innerText = `"${step.quote}"`;
+            document.getElementById('transport-emoji').innerText = step.icon;
+
+            // Progress line
+            document.getElementById('slider-progress').style.width = `${(index / 4) * 100}%`;
+
+            // Scene Image update
+            sceneImage.style.opacity = '0';
+            setTimeout(() => {
+                sceneImage.src = step.venueImg;
+                sceneImage.style.opacity = '0.8';
+            }, 300);
+
+            // Transport animation toggle
+            if (index > 0) {
+                transportIcon.innerText = step.icon;
+                transportIcon.style.opacity = '1';
+                setTimeout(() => {
+                    transportIcon.style.opacity = '0';
+                }, 2000);
+            }
+        }
+
+        function setStep(i) {
+            slider.value = i;
+            updateUI(i);
+        }
+
+        slider.addEventListener('input', (e) => {
+            updateUI(parseInt(e.target.value));
+        });
+
+        // Initial Load
+        window.onload = () => updateUI(0);
+    </script>
+</body>
+</html>
